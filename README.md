@@ -53,7 +53,11 @@ Unity.exe -batchmode -quit -projectPath . -buildTarget Android -executeMethod Ga
 - `Assets/Scripts/PlantGrowth.cs` – three-stage growth animation (the required extra feature).
 - `Assets/Editor/GardeniARSetup.cs` – editor automation for project settings, ARCore loader, scene setup and APK build.
 - `Assets/Editor/GardeniARUiBuilder.cs` – builds the UI and renders the flower thumbnails.
+## Project Team
 
+| Name | Student ID | Role |
+|---|---|---|
+| Ömer Salih Otacı | 2022555051 | Developer |
 ## Credits and licensing
 
 - Course video: *Project-Based Augmented Reality Course with Unity Engine and AR Foundation* (freeCodeCamp / CodedRealityXR).
