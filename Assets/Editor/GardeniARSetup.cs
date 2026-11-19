@@ -128,16 +128,14 @@ public static class GardeniARSetup
         var anchorManager = GetOrAdd<ARAnchorManager>(origin);
         planeManager.planePrefab = CreatePlanePrefab();
 
-        // UI: status text (Turkish) + EventSystem.
-        Text status = CreateStatusUI();
-
         var manager = GetOrAdd<PlantPlacementManager>(origin);
         manager.sessionOrigin = origin.GetComponent<ARSessionOrigin>();
         manager.raycastManager = raycastManager;
         manager.planeManager = planeManager;
         manager.anchorManager = anchorManager;
-        manager.statusText = status;
         manager.flowers = LoadPlantPrefabs();
+        manager.flowerIcons = GardeniARUiBuilder.EnsureIcons(manager.flowers);
+        GardeniARUiBuilder.Build(manager);   // picker, select/delete/replace buttons, plane toggle
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -249,39 +247,6 @@ public static class GardeniARSetup
         m.DisableKeyword("_ALPHABLEND_ON");
         m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
         m.renderQueue = (int)RenderQueue.Transparent;
-    }
-
-    static Text CreateStatusUI()
-    {
-        var canvasGo = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        canvasGo.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-        var scaler = canvasGo.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1080, 1920);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        var textGo = new GameObject("Status Text", typeof(RectTransform), typeof(Text));
-        textGo.transform.SetParent(canvasGo.transform, false);
-        var rt = textGo.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0f, 1f);
-        rt.anchorMax = new Vector2(1f, 1f);
-        rt.pivot = new Vector2(0.5f, 1f);
-        rt.anchoredPosition = new Vector2(0f, -80f);
-        rt.sizeDelta = new Vector2(-80f, 200f);
-
-        var text = textGo.GetComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-        text.fontSize = 48;
-        text.alignment = TextAnchor.MiddleCenter;
-        text.color = Color.white;
-        text.raycastTarget = false; // never block touches
-        text.text = "Düzlem aranıyor...";
-        textGo.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.8f);
-
-        if (UnityEngine.Object.FindObjectOfType<EventSystem>() == null)
-            new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
-
-        return text;
     }
 
     static GameObject[] LoadPlantPrefabs()
